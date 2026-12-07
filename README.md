@@ -8,10 +8,14 @@
 
 - [我用 AI 做了什么](#我用-ai-做了什么)
 - [产品线与工程样本](#产品线与工程样本)
-  - [家伴助手（my-agent）：家庭多 Agent 协作平台](#家伴助手my-agent家庭多-agent-协作平台)
+  - [家伴助手（my-agent）：家庭 AI 助手](#家伴助手my-agent家庭-ai-助手)
   - [llmgw4j：Java 大模型 API 网关（已开源）](#llmgw4jjava-大模型-api-网关已开源)
   - [edu-all：教育微服务上的 AI 扩展床](#edu-all教育微服务上的-ai-扩展床)
   - [拾味食簿（family-menu-miniapp）：工程规范样本（非 AI 产品）](#拾味食簿family-menu-miniapp工程规范样本非-ai-产品)
+  - [document-rag：AI 投标应答文档解析系统](#document-ragai-投标应答文档解析系统)
+  - [rag-kb：企业知识库 RAG](#rag-kb企业知识库-rag)
+  - [face-detection：本地人脸相册](#face-detection本地人脸相册)
+  - [stack-kit：全栈工程基线 Skill](#stack-kit全栈工程基线-skill)
   - [本仓库：工具链方法论沉淀](#本仓库工具链方法论沉淀)
 - [概览：AI IDE、Vibe Coding 与 Agent](#概览ai-idevibe-coding-与-agent)
   - [AI IDE：代码编辑器的第三次进化](#ai-ide代码编辑器的第三次进化)
@@ -51,19 +55,23 @@
 
 过去一年，我把 AI 从「偶尔玩玩」变成「每天必用」：一边用 Agent 搭带生产约束的系统，一边用 Agent 把日常内容与知识沉淀跑成流水线。
 
-下列产品仓目前多为**私有 / 暂未开源**；本页只复述可公开说的架构与方法论，不提供源码入口。
+下列产品仓目前多为**私有 / 暂未开源**；本页只复述可公开说的架构与方法论，不提供源码入口。2026-12 增补的 4 个工程样本同样按各仓现有文档复述，未确认项一律标注「待补充」。
 
 | 项目 | 可见性 | 技术 | 说明 |
 | ------ | ------ | ------ | ------ |
-| **my-agent / 家伴助手 Kinloop** | 私有 · 暂未开源 | Java 25 · Spring Boot 4.1.2 · agentscope-java 2.1.0-BETA1 | 家庭多 Agent 平台：Planner + 7 SubAgent；Mem0 增强召回；REST / AG-UI / Agent Protocol / ACP-stdio（CLI）；已上线 kinloop.site |
-| **llmgw4j** | **公开 · Apache-2.0** | Java 25 · Spring Boot 4.1.2 · GraalVM 25 | 大模型 API 网关（v0.5.0）：WebFlux / 虚拟线程双数据面 + 一套治理层；八协议字节透传；SQLite 控制面 + 租户计费 + MCP 网关 |
-| **edu-all** | 私有 · 未开源实验床 | Java 25 · Spring Boot 4.1.0-RC1 · Spring Cloud 2025.1.1 | 在线教育微服务全栈；`edu-llm` 扩展挂 AgentScope + MCP client/server |
-| **拾味食簿（family-menu-miniapp）** | 私有 · 暂未开源 | 微信云开发 · v2.8 | 家庭协作食簿；无交易语义的个人主体合规版；小爱音箱语音接入；业务侧不做 LLM，用 AGENTS/CONTEXT/Issues 让 Agent 可维护 |
-| **热点内容生产** | 工作流 | Hermes Agent + Cron | 每日热点采集 → 提炼 → 去 AI 味 → 多平台分发 → Wiki / IM 归档 |
-| **个人知识库** | 本地 Wiki（不在本仓） | Hermes Agent + LLMWiki | 实体 / 概念 / 对比三类页面，wikilinks 交叉引用，热点自动沉淀 |
+| **my-agent / 家伴助手 Kinloop** | 私有 · 暂未开源 | Java 25 · Spring Boot 4.2.0 · AgentScope 2.1.0-BETA1 · Restate 2.11.0 | 家庭 AI 助手：单 Planner 直连家庭工具 + 人类确认制；PostgreSQL 权威 + Qdrant 检索 + Mem0 可选增强召回；Web/PWA；单实例，生产验收进行中 |
+| **llmgw4j** | **公开 · Apache-2.0** | Java 25 · Spring Boot 4.1.2 · GraalVM 25 | 大模型 API 网关（**v0.5.1**）：WebFlux / 虚拟线程双数据面 + 一套治理层；八协议字节透传；SQLite V17 控制面 + 租户计费 + 幂等键 + 审批 + MCP 网关 |
+| **edu-all** | 私有 · 未开源实验床 | Java 25 · Spring Boot 4.1.0-RC1 · Spring Cloud 2025.1.1 | 在线教育微服务全栈；`edu-llm` 扩展挂 AgentScope + MCP client/server（**本次未复核，状态待补充**） |
+| **拾味食簿（family-menu-miniapp）** | 私有 · 暂未开源 | 微信云开发 · **v2.7.3** | 家庭协作食簿；无交易语义的个人主体合规版；v2.8 小爱语音代码与测试就绪但平台暂停开放、默认关闭；业务侧不做 LLM，用 AGENTS/CONTEXT/Issues 让 Agent 可维护 |
+| **document-rag** | 待补充 | Java 21 · Spring Boot 4.2.0 · Vue 3 · SQLite | AI 投标应答文档解析（v0.2.0）：俄语招标 PDF/Word → 要求抽取 / 原文高亮 / 中俄对照；仍为 POC |
+| **rag-kb** | 待补充 | Python · FastAPI/Celery · pgvector · RabbitMQ · MinIO | 企业知识库 RAG：多租户 RLS、Outbox 可靠处理、引用可追溯、原子版本切换、证据阈值拒答；14 项验收对照表 |
+| **face-detection** | 待补充（README 带 GitHub 徽章） | Java 25 · Spring Boot 4.2 · Spring AI 2.1 · OpenCV 4.9 · Vue 3 | 本地人脸相册（v1.0.0）：YuNet/SFace ONNX 纯 CPU、128 维特征直落 MySQL、三档结论 + 人工复核 + qwen-vl 中文摘要 |
+| **stack-kit** | 待补充（README 提供 skills add 安装入口） | SKILL.md + references + assets | 面向全栈项目的 Codex Skill：创建 / 只读检查 / 修复三种模式，六态结论 + 证据级别 + 公开产物隐私约束 |
+| **热点内容生产** | 工作流 | Hermes Agent + Cron | 每日热点采集 → 提炼 → 去 AI 味 → 多平台分发 → Wiki / IM 归档；逐日记录「10 渠道稿全生成校验通过」 |
+| **个人知识库** | 本地 Wiki（不在本仓） | Hermes Agent + LLMWiki | 实体 / 概念 / 对比三类页面，wikilinks 交叉引用，热点自动沉淀；**549 页（截至 2026-12-06）** |
 | **macOS / 浏览器自动化** | 本地脚本 | Playwright · AppleScript · CLI | 搜索记录、Chrome 控制、备忘录 / 消息等本地自动化 |
 
-本仓库（[my-ai-stack](https://github.com/leohou0430/my-ai-stack)）本身是**公开的工具链与方法论笔记**，不聚合上述产品源码；产品仓各自独立演进。唯一公开源码的是 [llmgw4j](https://github.com/leohou0430/llmgw4j)。
+本仓库（[my-ai-stack](https://github.com/leohou0430/my-ai-stack)）本身是**公开的工具链与方法论笔记**，不聚合上述产品源码；产品仓各自独立演进。可见性以各仓 README 自述为准：明确 Apache-2.0 开源的是 [llmgw4j](https://github.com/leohou0430/llmgw4j)，face-detection / stack-kit 带公开徽章或安装入口但未逐一确认，标注为待补充。
 
 ---
 
@@ -71,46 +79,75 @@
 
 下面几条是我最近真正花时间打磨的产品或工程样本，也是「AI 辅助写代码」之外，更接近「用 AI 把架构约束落地」的部分。
 
-## 家伴助手（my-agent）：家庭多 Agent 协作平台
+## 家伴助手（my-agent）：家庭 AI 助手
 
-产品名现为 **家伴助手 Kinloop**（站点 kinloop.site），仓库与技术标识继续沿用 `my-agent`。这是当前最接近「完整 Agent 产品」的项目：不是 Demo Chat，而是带家庭隔离、治理配额、多协议接入和可观测性的协作服务。
+产品名现为 **家伴助手 Kinloop**，仓库与技术标识继续沿用 `my-agent`。这是当前最接近「完整 Agent 产品」的项目：不是 Demo Chat，而是带家庭边界、**人类确认制**、治理配额和可观测性的单实例服务。
+
+| 维度 | 现状（依据项目文档，2026-12） |
+| --- | --- |
+| 业务目标 | 家庭记事、分工与跟进；**模型只能提业务草稿，权限、删除与最终确认由人类在专门界面完成** |
+| 技术架构 | Java 25 · Spring Boot **4.2.0** · AgentScope 2.1.0-BETA1 · Restate 2.11.0 · Maven reactor **7 模块**；单实例 + Web/PWA；PostgreSQL 权威（会话 / 草稿 / 额度 / 通知 outbox）；Qdrant 知识检索 + Mem0 **可选**增强召回；Authing JWT + 服务端家庭成员校验 |
+| 核心功能 | 今日聚合、待办确认、日历 / 重复安排、学校通知整理（文字 + 截图 → 补问 → 原子确认）、账本 / 预算 / 周期账单、共享购物与手工订单售后、儿童资料（仅监护人）、家庭记忆、30 天回收站、站内通知（微信可选）、晚间简报（失败回退模板）、AG-UI SSE + A2UI 待办卡片（有限协议子集） |
+| 解决难点 | 草稿 → 确认 → 接受 → 完成（提议人可 ≠ 确认人）；幂等收据与「结果未知不重复创建」；授权过滤先于分页；JWT 派生主体 + 家庭隔离；请求 / 并发 / 写入 / token 预算治理；Restate 可靠调度 |
+| 创新点 | **A2UI 组件白名单 + 后端确定性 presenter**，模型不开放任意界面代码工具；草稿与来源会话 / 运行同事务保存、断流卡片可恢复；模型输出不能直接变成越权业务命令 |
+| 可量化成果（工程指标） | clean test **849 项**零失败；隔离 PostgreSQL 验收 **98 项**（92 成功 / 2 失败 / 2 错误 / 2 条件跳过）；7 模块；A2UI 限额 64KiB / 256 操作 / 128 节点 / 深度 16 |
+| 当前状态 | 单实例部署；**2026-12-07 两次发布未过启动健康检查、已回滚旧 JAR；全量业务门禁 14 项待验收**；旧家庭试用 2026-11-16 结束，102 条已结算记录但未建立可审计成功率 |
+| 待补充 | 真实用户量 / 留存、生产验收通过率、性能与成本数据 |
 
 ```mermaid
 graph TB
-    Client["Web / CLI / Desktop"] --> Planner["Planner<br/>HarnessAgent 唯一入口"]
-    Planner --> SA["7 个编程式 SubAgent"]
-    SA --> Cap["订单 · 销售 · 工单 · 数据分析<br/>RAG · 摘要 · 媒体"]
-    Planner --> Mem["会话状态 + Mem0 增强召回<br/>家庭 / 个人双路，个人优先"]
-    Cap --> Rag["知识：Qdrant Cloud 主副本<br/>ragent MCP 读取回退"]
+    Web["Web / PWA"] --> Auth["Authing JWT<br/>家庭成员校验"]
+    Auth --> REST["REST /api/agent/chat"]
+    Auth --> AGUI["AG-UI /agui/run<br/>SSE + A2UI 卡片"]
+    REST --> Planner["Planner<br/>唯一 HarnessAgent 入口"]
+    AGUI --> Planner
+    Planner --> Tools["家庭授权查询 · 业务草稿<br/>学校通知 · 知识 · 摘要 · 受限记忆"]
+    Tools --> Draft["待确认草稿<br/>模型不可直接写入"]
+    Draft --> Human["人类 HTTP 确认<br/>加锁 + 幂等收据"]
+    Human --> DB["PostgreSQL<br/>业务 · 会话 · 额度 · outbox"]
+    Planner -.-> Qdrant["Qdrant 知识检索<br/>Mem0 可选增强召回"]
+    DB --> Restate["Restate 可靠调度<br/>提醒 · 重复安排 · 晚间简报"]
+    Restate --> DB
+    DB --> Outbox["通知 outbox<br/>站内 · 微信可选"]
     style Planner fill:#1f6feb,stroke:#58a6ff,color:#fff
-    style SA fill:#238636,stroke:#7ee787,color:#fff
-    style Mem fill:#9e6a03,stroke:#e3b341,color:#fff
-    style Rag fill:#8957e5,stroke:#bc8cff,color:#fff
+    style Human fill:#da3633,stroke:#f85149,color:#fff
+    style DB fill:#9e6a03,stroke:#e3b341,color:#fff
+    style Draft fill:#8957e5,stroke:#bc8cff,color:#fff
 ```
 
-> 全景图见 `kinloop-architecture-light.png`（源文件为同目录 `.html`，可改后重新渲染）；已按 2026-11 现状更新：A2A / Nacos 移除、7 个 SubAgent、agentscope 2.1.0-BETA1、AG-UI 流式接入。
+> 全景图见 `kinloop-architecture-light.png`（源文件为同目录 `.html`，可改后重新渲染）；2026-12 已按当前「单 Planner + 人类确认制」拓扑重绘。**历史拓扑（7 SubAgent / 多协议 / 桌面端）不再代表现状。**
 
 **可公开复述的架构摘要：**
 
-- 栈：Java 25、Spring Boot 4.1.2、agentscope-java **2.1.0-BETA1**（V41 升级，全量回归零源码适配）；Maven 多模块 reactor + 独立 npm 客户端（core / cli / web / desktop）
-- 拓扑：Planner 经 `SubagentsMiddleware` 调度 **7 个**编程式 SubAgent（order / sales / support / data-analyst / RAG / summarizer / media；Usage 已退役）；对外只暴露 Planner。当前开启 `enableTaskList`（TodoTools + TaskReminderMiddleware），媒体/RAG 委派默认后台派工并在同轮回收结果
-- 协议：REST chat、AG-UI 标准 SSE（`/agui/run`）、Agent Protocol（durable `/tasks`）、CLI ACP-stdio；**A2A 与 Nacos 已从产品移除**。ACP 仅由 CLI stdio 提供，无 ACP REST
-- 知识：主检索 AgentScope SimpleKnowledge + Qdrant Cloud；ragent MCP 作第二副本与读取回退（V41 对双副本读写与配置做了收敛）
-- 记忆：Mem0 Cloud v3 做非权威增强召回；普通对话只自动沉淀个人范围，家庭共享必须用户明确要求；上下文压缩的触发/保留条数与中文 prompt 模板可配置
-- 家庭域：任务草拟→确认→接受→完成（确认人可与提议人分离）、日历（PostgreSQL outbox + Restate 分发）、财务（整数最小货币单位）、育儿媒体（仅监护人）、购物记录、家庭记忆与个人可见范围导出；另含「学校通知整理」（文字 + 最多 4 张截图 → 日程/待办/清单，结构化输出）与 agent 驱动的每日简报（素材预采集 + 结构化输出 + 模板回退）
-- 身份与治理：Authing JWT + 必填 `householdId` 成员校验（请求体 `userId` 不参与隔离）；分钟限流 / 并发隔离 / 日配额与模型 token 日预算在多实例间共享；FREE / FAMILY 两档套餐
-- 数据面：云 Postgres、Qdrant Cloud、Mem0 Cloud，根 `compose.yaml` 默认不起本地数据库
-- 部署：腾讯云轻量服务器（OpenCloudOS 9、2C2G），JAR 手动发布为主；2026-11-20 已发布生产版并做公网验证（健康检查 DEGRADED 属可选 MCP 依赖的预期降级）
-- 质量门禁：除常规测试外还有 eval 行为门禁（routing / quality / memory 三项达标）、隐私问题发布预检与 L1 端到端验证
-- 客户端：Vue 3 + shadcn-vue/Tailwind Web（PWA）；Desktop 基于 Tauri 2
+- 栈：Java 25、Spring Boot **4.2.0**、AgentScope **2.1.0-BETA1**、Restate **2.11.0**；Maven reactor **7 模块**（common / platform / agent-runtime / household / starter / integration-tests / eval）；Web 客户端 `clients/core` + `clients/web`
+- 拓扑：**Planner 是唯一对话入口，直接调用家庭工具**；架构文档明确「没有专业 Agent 委派、spec 自动加载或 MCP 服务」。企业销售 / 客服 Agent、媒体生成、ragent 镜像、钉钉知识接入、CLI / Desktop 与 Agent Protocol **已退出产品**
+- 协议：REST `/api/agent/chat`、AG-UI 标准 SSE `/agui/run`；对话内 **A2UI** 是有限协议子集（白名单组件 + 固定目录标识，非官方通用 renderer）。不再提供 Agent Protocol / ACP-stdio
+- 人类确认：模型生成的安排只进入私有业务草稿；确认按「家庭 → 草稿 → 资源」加锁，执行与幂等收据同事务提交；结果未知时客户端保留原提案身份，不盲目重复创建
+- 知识与记忆：Qdrant 知识检索（结果是资料不是指令）；Mem0 仅**可选**增强召回；PostgreSQL 中的会话状态是权威，外部增强记忆不替代它
+- 家庭域：任务确认状态机、日历与重复安排（本地日历锚点物化）、账本（整数最小货币单位、纠错为撤销关联重记）、周期账单（不自动形成消费）、手工订单售后、育儿媒体（仅监护人）、30 天回收站、家庭记忆与可见范围导出
+- 身份与治理：Authing JWT → 服务端派生受信主体（请求体身份不能替换）；家庭与儿童权限独立校验；请求 / 并发 / 家庭写入 / 模型 token 预算全部服务端治理
+- 数据面：PostgreSQL 权威；Qdrant / Mem0 不承载家庭业务数据；单实例；附件与媒体需与数据库配对备份
+- 部署与验收：单实例部署；**2026-12-07 两次发布未通过启动健康检查并回滚，全量业务门禁 14 项待验收**；本地测试不替代真实 Authing / Restate / 合成家庭验收
+- 质量门禁：`./scripts/verify-public-release.sh` 公开提交预检；黑盒 eval 独立进程经 HTTP 验证模型行为；生产验收矩阵逐项记录构建 revision 与证据
+- **待补充**：真实用户量 / 留存、生产验收通过率、性能与成本数据
 
-对我来说，这个项目验证的不是「Agent 能不能聊天」，而是：**多协议、多租户家庭边界、增强记忆、家庭业务状态机和治理配额能不能同时站住。**
+对我来说，这个项目验证的不是「Agent 能不能聊天」，而是：**模型只提草稿、人类握最终确认权时，家庭边界、业务状态机、增强记忆与治理配额能不能同时站住。**
 
 ## llmgw4j：Java 大模型 API 网关（已开源）
 
-[llmgw4j](https://github.com/leohou0430/llmgw4j) 是这批项目里**唯一公开源码**的一个（Apache-2.0，当前 **v0.5.0**，2026-11-20 发布）。一句话：**给 Java 团队看的模型网关**——不引入 Python/Go 组件，不改现有微服务治理习惯。
+[llmgw4j](https://github.com/leohou0430/llmgw4j) 是这批项目里**明确 Apache-2.0 开源**的一个（当前 **v0.5.1**，2026-12-03 发布）。一句话：**给 Java 团队看的模型网关**——不引入 Python/Go 组件，不改现有微服务治理习惯。
 
 它是**可复现的参考实现与测量台**，不是 Kong / Higress / Envoy 的即插即用替代品。核心特色是「**一套治理层 + 两套可切换数据面 + 八协议字节透传 + 单进程 SQLite 控制面 + 可复现对照压测**」：
+
+| 维度 | 现状（依据项目文档，2026-12） |
+| --- | --- |
+| 业务目标 | 给 Java 团队看的模型数据面网关：字节保真透传 + LLM 语义治理；可复现参考实现与测量台，非即插即用替代品 |
+| 技术架构 | JDK 25 · Spring Boot 4.1.2 · GraalVM 25；一套治理层 + WebFlux（Netty）/ 虚拟线程（Tomcat 11）双数据面 + 共用 `JdkHttpUpstream`；单进程 **SQLite 权威控制面（V17）**；Redis 仅可选治理后端 |
+| 核心功能 | 八协议字节透传 + 受控跨协议转换（ADR-0008）；租户预付费计费与严格预算档位（ADR-0007/0009）；客户幂等键；审批工作流（ADR-0011）；MCP 网关（ADR-0010）；key 轮换 / HS256 JWT；语义缓存、Guardrail SPI、`/control/` 闭环、审计导出只读 token；重试 / 三段超时 / 加权 LB + 熔断；Micrometer / OTel |
+| 解决难点 | 字节保真透传与语义治理分离；金额可证明上界（无输出上界即拒绝）；未知结果跨重启待对账、不静默记零；幂等键在认证后金额预留前判读；MCP 默认拒绝工具授权 + 执行前按参数摘要重校验 |
+| 创新点 | 双数据面共用同一治理层与上游客户端 = **单变量对照实验**；原生 `@ExtensionPoint` 扩展机制（借鉴 Dubbo 命名但不依赖）；严格预算档位可证明最大计费消耗 |
+| 可量化成果（工程指标） | **v0.5.1** · SQLite V17；`mvn clean verify` **1450 项**测试；v0.5.1 验收记录「默认及 4 种 profile 各 **1511 项**全绿、双引擎 JVM 各 14 组 native 契约」；8 协议 / 2 数据面 / 14 能力域；539 个 Java 源文件中 444 个格式化（两个测试数字口径不同，不混用） |
+| 待补充 | 性能提升百分比（CHANGELOG **明令禁止宣称**）、真实生产流量 / 成本、业务用户数 |
 
 ```mermaid
 graph TB
@@ -131,6 +168,7 @@ graph TB
 - **协议面**：chat / responses / messages / images / videos / embeddings / rerank / audio-speech 八协议默认字节透传；协议是**路由维度而非转换维度**，但可显式启用 chat/responses/messages → DeepSeek Chat 的受控转换（ADR-0008）
 - **双数据面**：WebFlux（Netty，反应式）与虚拟线程（Tomcat 11）共用同一治理层和上游客户端，唯一变量是并发模型——本质是**单变量对照实验**，不是功能叠加
 - **治理与计费**：API key 运行时管理（SHA-256 哈希存储 + 轮换）、HS256 JWT 入口认证、租户预付费计费（统一充值/余额/透支、客户售价独立于上游成本、按调用冻结售价版本）、项目/key 两级持久 token 配额（原子在途预留 + 权威用量结算）、**严格预算档位**（ADR-0009，可证明最大计费消耗、无输出上界的调用拒绝）、**审批工作流**（挂起-重新准入，ADR-0011）、**客户幂等键**（`Idempotency-Key` 防重）、语义缓存、Guardrail SPI、重试退避 / 三段超时 / 加权 LB + 熔断
+- **供应商与可观测**：`UpstreamAuthenticator` SPI（OpenAI 兼容 Bearer / Anthropic 原生 / Gemini 方言随路由选择，Gemini 为双向 HTTP 接入）；per-model 限流、跨 attempt 截止预算（`total-deadline-ms` / `X-LLMGW-Deadline`）、归因关联头（`X-LLMGW-Session-Id` / `X-LLMGW-Turn-Id`）；语义缓存用进程内余弦相似度检索（实测同义改写命中）、Micrometer / Prometheus 指标与 TTFT、`gen_ai.*` span 桥；Redis 故障默认 fail-closed（治理不可用返回 503 + `Retry-After`）
 - **MCP 网关**（ADR-0010）：`/mcp/{server}` 四步准入、默认拒绝工具授权、工具过滤与调用再鉴权、Modern→Legacy 单向桥接；首版不做订阅/Tasks 扩展与服务端主动流式
 - **控制面**：`/control/` 基于账号、会话、CSRF 和角色范围的 management 闭环；单进程 Java + SQLite 作为**权威实例**（密钥、累计 token 账本、项目资源、已发布路由统一持久化），Redis 只是可选治理后端，不支持多网关副本共享该数据库
 - **扩展机制**：项目内原生 `@ExtensionPoint` / `META-INF/llmgw/extensions` / `Extensions`（参考 Dubbo 命名与惰性机制，但不依赖 Dubbo）；各能力域统一「聚合 parent + 一个 api + 每实现一个 child」，Maven Enforcer 强制单向无环。基础模块源码与传递依赖禁止 Spring/Reactor
@@ -138,11 +176,11 @@ graph TB
 
 **仍不做**（交给前置代理或上层平台）：WebSocket/gRPC 入口、HTTP/2 上游、Prompt 模板管理、SSE 流内容改写、A2A Agent 协议、内置 PII 改写、多副本共享 SQLite / 分布式配置发布、财务级硬预算内建。
 
-在这之前我推荐的多模型网关是 OrcaRouter（见文末），llmgw4j 是**从"用网关"到"自己写网关"**的一步：把「字节保真透传」和「LLM 语义治理」这两件事在 Java 里做到可测、可对照。从 v0.3.1 到 v0.5.0，最大的变化是补上了**单进程持久化控制面与租户计费**——这也划清了它的边界：是单机可证明的参考实现，不是分布式网关集群。生产边界与已知差距写在其 README 风险清单和发布说明里，不藏着。
+在这之前我推荐的多模型网关是 OrcaRouter（见文末），llmgw4j 是**从"用网关"到"自己写网关"**的一步：把「字节保真透传」和「LLM 语义治理」这两件事在 Java 里做到可测、可对照。**v0.5.1** 在 v0.5.0 的计费 / 治理之上，补了上游截止时间与双引擎调用生命周期统一、SQLite V15–V17 账本与归档摘要、审批执行防重，以及 MCP 网关在 WebFlux 下的参数绑定修复。边界也更清楚：是单机可证明的参考实现，不是分布式网关集群；历史性能数字只证明对应冻结产物，新修复不自动继承旧成绩。生产边界与已知差距写在其 README 风险清单和发布说明里，不藏着。
 
 ## edu-all：教育微服务上的 AI 扩展床
 
-edu-all 是一套完整的在线教育 Spring Cloud 微服务（网关、认证授权、用户、课程、订单、支付、评论、消息、前后端 BFF 等），长期用来跟前沿 Java / Cloud 栈。源码在 Gitee，**未开源**。
+edu-all 是一套完整的在线教育 Spring Cloud 微服务（网关、认证授权、用户、课程、订单、支付、评论、消息、前后端 BFF 等），长期用来跟前沿 Java / Cloud 栈。源码在 Gitee，**未开源**。（本节沿用上次记录；edu-all 不在本次 `gitwork` 复核范围内，版本与状态**待补充**。）
 
 按当前 `README_CN.md` / `pom.xml` 实测的底座版本：
 
@@ -167,11 +205,20 @@ edu-all 是一套完整的在线教育 Spring Cloud 微服务（网关、认证�
 
 ## 拾味食簿（family-menu-miniapp）：工程规范样本（非 AI 产品）
 
-现名 **拾味食簿**（仓库标识仍是 `family-menu-miniapp`，当前 v2.8），是微信云开发家庭协作食簿小程序：厨房菜单本、想吃清单、家庭食簿、膳食日历、冰箱库存、买菜清单、可解释决策器、家庭动态、下厨统计、数据导出、内置菜谱发现。源码目前**暂未开源**。
+现名 **拾味食簿**（仓库标识仍是 `family-menu-miniapp`），是微信云开发家庭协作食簿小程序。源码目前**暂未开源**。业务本身几乎不用 LLM——它出现在这份笔记里，是因为我把它当成「**非 AI 产品，如何用 Agent 友好工程规范维护**」的样本。
 
-v2.5.1 起转为**个人主体合规版**——刻意去掉价格 / 金额 / 订单等交易语义；v2.7 的亮点是决策器给出推荐理由、家庭动态横幅、「这个家一起做了 N 顿饭」和数据一键导出；**v2.8 加了小爱音箱语音接入**：语音查推荐 / 清单 / 临期食材、语音加清单与安排菜谱（预检 → 复述确认后执行），决策负反馈闭环（换个 / 就它了）。架构上是小程序 + 一个零依赖的 SCF Web 函数作语音代理（`speaker-proxy/`），绑定码连接家庭，管理页可改名与解绑。
+| 维度 | 现状（依据项目文档，2026-12） |
+| --- | --- |
+| 业务目标 | 家庭协作食簿：厨房菜单本、想吃清单、家庭食簿、膳食日历、冰箱库存、买菜清单、可解释决策器、家庭动态、下厨统计、数据导出、内置菜谱发现；**个人主体合规版（v2.5.1 起）刻意去掉价格 / 金额 / 订单等交易语义** |
+| 技术架构 | 微信云开发 + TDesign + mobx-miniprogram；**12 页面**（4 Tab + `recipe/` 2 + `family/` 6）；3 云函数统一 `{ action, data }` + zod 校验；`speaker-proxy/` 零依赖 SCF Web 函数（独立部署单元） |
+| 核心功能 | 想吃清单 → 安排 → 做 → 记录的状态流、膳食日历、冰箱库存 / 临期、买菜清单、决策器推荐理由与负反馈（换个 / 就它了）、家庭动态横幅、「这个家一起做了 N 顿饭」、数据一键导出、发现页内置菜谱 |
+| 解决难点 | 个人主体合规约束；架构审计静态扫描（裸调 `wx.cloud.callFunction` / `globalData` 直读 / action 校验清单 / `draftOrder` 散写与依赖声明）；node:test + miniprogram-simulate + jsdom 覆盖云函数纯逻辑 / 自定义组件 / 页面 JS / handler 编排 / 语音域 / 代理管线；组件级封面头像降级 |
+| 创新点 | 用 `CONTEXT.md`（术语）/ `AGENTS.md`（实现事实）/ ADR / GitHub Issues 标签（`needs-triage` / `ready-for-agent` / `ready-for-human`）把角色边界写进仓库，让 Agent 可维护**非 AI 产品** |
+| 可量化成果（工程指标） | **v2.7.3（含默认关闭的 v2.8 语音基础设施）**、12 页面、3 云函数、8 类测试覆盖 |
+| 当前状态 | ⛔ 小爱开放平台已暂停开发者注册（无恢复时间表），`speakerEnabled` 默认 false —— **语音代码与测试已就绪，功能未开放** |
+| 待补充 | 真机验收、用户 / 家庭数、小爱语音上线时间 |
 
-业务本身几乎不用 LLM。它出现在这份笔记里，是因为我把它当成「**非 AI 产品，如何用 Agent 友好工程规范维护**」的样本：
+> 版本口径更正：项目 `AGENTS.md` 自述为 v2.7.3，v2.8 语音只是默认关闭的基础设施；本文此前把「v2.8 语音接入」写成已上线亮点，与项目现状不符。
 
 - 根目录 `CONTEXT.md` 管领域术语，`AGENTS.md` 管实现事实；另有 `CLOUD_SETUP.md` / `DEPLOY.md` / `docs/release/upload-checklist.md`
 - ADR + GitHub Issues 驱动需求；标签区分 `needs-triage` / `ready-for-agent` / `ready-for-human` 等角色
@@ -179,6 +226,70 @@ v2.5.1 起转为**个人主体合规版**——刻意去掉价格 / 金额 / 订
 - 自动化测试覆盖云函数纯逻辑与自定义组件；`docs/prd/` 沉淀产品路线图与 PRD
 
 结论：Agent 编码协作的上限，往往不取决于模型，而取决于**领域边界和文档是否写清楚**。
+
+## document-rag：AI 投标应答文档解析系统
+
+一个 v0.2.0 的 POC：把俄语招标文件里的要求整理成「有来源、可追溯、经业务确认」的清单。
+
+| 维度 | 现状（依据项目文档，2026-12） |
+| --- | --- |
+| 业务目标 | 俄语招标 PDF / Word → 抽取商务 / 技术 / 资质要求 → 原文高亮定位 → 中俄对照；产出的是**要求清单**而非应答文件 |
+| 技术架构 | **v0.2.0（2026-12-04）** · Java 21 + Spring Boot 4.2.0 + Maven + Spring JDBC + Vue 3 + SQLite；PDFBox（保留页码）+ Apache POI（DOCX 段落 / 表格单元格）；MockProvider / DeepSeekProvider 双模；Python 实现归档 `legacy/python` |
+| 核心功能 | 上传解析、LLM 抽取要求、原文高亮定位、中俄对照、评估入口（输出条目数 / 原文定位数 / 译文非空数） |
+| 解决难点 | Python → Java 迁移兼容既有 `/api` 协议与 SQLite 表结构（首开旧库先建在线快照备份）；前 80 字符去重改全文去重；任何抽取分块失败即标记 failed 避免误报完成；原子领取 + 事务发布结果 |
+| 创新点 | `CONTEXT.md` 把「要求 / 来源证据 / 抽取批次 / 清单版本 / 外发授权」分开定义，明确「**抽取批次 ≠ 审核结论**」；真实文件外发模型前需文件级授权（边界已立，未实现） |
+| 可量化成果（工程指标） | v0.2.0、2 个**虚构**样例（代码生成的招标材料）、评估输出 3 类计数 |
+| 待补充 | 真实标书召回率（README 原话「这些统计**不等于**真实标书召回率」）、OCR / 账号权限 / 人工审核 / 清单版本 / 文件外发授权（均标注未实现） |
+
+> 定位是 POC，不是生产审核系统：项目文档明确「真实模型会外发文件文本，应先确认文件授权；首批审核工作流与文件级授权机制尚未实现」，且示例标书为虚构材料。
+
+## rag-kb：企业知识库 RAG
+
+一套把「多租户隔离、引用可追溯、版本一致」写进验收标准的企业知识库 RAG。
+
+| 维度 | 现状（依据项目文档，2026-12） |
+| --- | --- |
+| 业务目标 | 多租户、可追溯、版本一致的企业知识库检索问答；`LLM_PROVIDER=fake` 可离线跑通全链路 |
+| 技术架构 | Python（FastAPI + Celery + Beat）+ PostgreSQL **pgvector** + RabbitMQ + MinIO + Vue 3 前端；Docker Compose 一键起 |
+| 核心功能 | 预签名上传 → Outbox → 分块 / 向量 → 原子版本切换 → 带 `[S#]` 引用的问答 → SSE → 审计 |
+| 解决难点 | 业务事务内写 Outbox、Beat 每 2s 投递保不丢；阶段心跳 + 前端 3s 轮询（**5s 内可见**）；幂等 `unique(version_id, seq)` + 内容哈希 clone 避免重复计算；**全部分块写完单事务切换 `active_version_id`**；RLS + 显式 tenant 过滤（Worker 用 BYPASSRLS 但仍显式过滤）；证据阈值拒答 `abstained` |
+| 创新点 | 引用不跨权限（成员身份 + 文档未删 + 版本仍 active 三重校验）；删除一致性（软删 + 清空 `active_version_id` 同事务）；`Last-Event-ID` 断线续传 |
+| 可量化成果（工程指标） | **14 项验收标准 ↔ 实现位置逐条对照表**；Outbox 2s / 前端 3s / 5s 可见 / SSE DB 轮询 150ms / 向量 1536 维 |
+| 待补充 | 真实语料规模、召回率 / 延迟基准、生产部署实例 |
+
+> 边界写得很清楚：首期权限粒度为**知识库级**，中文全文检索用 CJK 二元组 + `simple` 配置，OCR 未安装时明确返回 `ocr_unavailable`，SSE 用 DB 轮询而非 Redis Pub/Sub。
+
+## face-detection：本地人脸相册
+
+把公众号文章里的单点人脸 demo，补成一个能本地跑的完整产品（v1.0.0）。
+
+| 维度 | 现状（依据项目文档，2026-12） |
+| --- | --- |
+| 业务目标 | 本地可运行的「照片自动认人 + 中文描述」系统：账号体系、照片库、人脸库、人工复核、相册 / 时间线、AI 摘要、参数设置、后台作业 |
+| 技术架构 | **v1.0.0（2026-12-04）** · Java 25 + Spring Boot 4.2.0 + Spring AI 2.1.0（DashScope 兼容）+ OpenCV 4.9（YuNet / SFace ONNX，37MB 本地加载，**纯 CPU**）+ Vue 3 + TS + Element Plus + MySQL 8 / Flyway；**10 张表** |
+| 核心功能 | 照片批量上传（SHA-256 去重）/ 缩略图 / 按月时间线；三档结论 AUTO / PENDING / UNKNOWN；人物库 + 多张参考照 + 合并 + 注册后自动重判历史待确认人脸；人工复核（确认 / 指认 / 排除，结论默认锁定）；qwen-vl 中文摘要 + 结论变化自动 `STALE`；相册、统一搜索、参数即时生效、重建索引 |
+| 解决难点 | 三遍检测（长边压 1920 → 原图全分辨率 → LAB / CLAHE 兜底）且 **增强图只用来找框、特征永远从原图裁**，避免注册 / 识别分布不一致；手写 EXIF 方向解析 + 「解码器已自行旋转」二次判断；余弦现算归一化并 clamp 到 [-1,1]（历史缓存写法曾让相似度跑到 1.2 导致阈值失效）；IoU 0.45 去重 |
+| 创新点 | 128 维 float32 = `VARBINARY(512)` 直落 MySQL，**不依赖向量数据库**，内存暴力余弦；摘要失效机制（人脸结论变化 → `STALE` → 设置页可见待更新数）；未配 Key 时 Mock 兜底不阻塞功能 |
+| 可量化成果（工程指标） | 自动识别阈值 **0.405**（且领先第二名 ≥0.05）/ 待确认 **0.27** / 最小人脸 40px / 长边 1920 / IoU 0.45；8 个前端页面、10 张表、4 项引擎冒烟 + 1 项 Testcontainers 全链路；面向 2 万张量级 |
+| 待补充 | 真实 qwen-vl 线上联调（CHANGELOG 明确未做）、真实照片集识别准确率、更大规模向量索引 |
+
+> 已知边界：未配 `DASHSCOPE_API_KEY` 时摘要是本地模板（页面标注 `mock-vlm`）；HEIC 依赖 macOS `sips`；比对为内存暴力余弦。
+
+## stack-kit：全栈工程基线 Skill
+
+把「怎样才算交付完成」写成编码 Agent 能执行的检查规则，而不是又一篇 AGENTS.md。
+
+| 维度 | 现状（依据项目文档，2026-12） |
+| --- | --- |
+| 业务目标 | 面向全栈项目的 Codex Skill：创建工程基线、只读检查现有项目、或按检查结果修复缺口；回答「还缺什么、会影响什么、怎样才算完成」 |
+| 技术架构 | `SKILL.md` + 9 类 `references/` 规则 + `assets/`（Java + Vue 可运行样板）+ `scripts/` 打包；`npx skills add leohou0430/stack-kit` 安装；不依赖私有仓库、本机路径或特定工具服务 |
+| 核心功能 | **创建 / 只读检查 / 按检查结果修复**三种模式；按能力追加检查项（Web/API、登录、上传、持久化、检索 / 模型 / 调度、发布）；默认基线 Java + Vue（Spring Boot + Maven + Vite + Checkstyle + PostgreSQL/Flyway + 静态产物打进 JAR） |
+| 解决难点 | 用「通过 / 失败 / 缺失 / 部分 / 未验证 / 不适用」**六态** + 证据级别（静态 / 隔离运行 / 目标环境运行）界定结论，不用「文档声称已配置」冒充通过；P0 / P1 / P2 按影响排序；高风险约束落实成门禁或行为测试，而非只写在文档里 |
+| 创新点 | **公开产物隐私约束写进技能本身**：不得包含可关联来源项目的名称、仓库地址、目录、标识、域名、问题编号、私有验证结果或凭据；只读模式默认不改目标项目 |
+| 可量化成果（工程指标） | 3 种模式 / 6 种结论状态 / 3 级优先级 / 9 类规则文件 + 2 个可运行样板 |
+| 待补充 | 被安装 / 使用次数、在真实项目上的审计结果（不写来源项目信息） |
+
+> 它是一组指令与模板，由代理读取后用所在环境的工具执行，**不是安装即自动扫描的后台服务**。
 
 ## 本仓库：工具链方法论沉淀
 
@@ -534,6 +645,8 @@ graph LR
 
 踩过的坑不少。去 AI 味是第一优先级，LLM 直接生成的文章一眼就能看出来。多平台格式差异也大，公众号要排版、小红书要图片、知乎要长文、掘金要代码示例，不能一套内容硬发。定时任务必须幂等，网络波动随时可能打断。归档目录也必须和本地结构严格对齐，差一层就会失败。
 
+**可量化的工程证据**：本地 Wiki 的每日热点条目逐日记录「**10 渠道稿全生成校验通过**」，`content-pipeline/` 自 2026-05 起持续积累。**待补充**：多平台实际发布成功率、阅读量 / 订阅增长、Cron 稳定性数据。
+
 ### 案例 2：个人知识库（Wiki）
 
 这套 Wiki 跑在**本机知识库**里，不在 `my-ai-stack` 仓库中。
@@ -555,6 +668,8 @@ graph TB
 ```
 
 几个关键设计：每个页面有 YAML Frontmatter 元数据，页面之间用 wikilinks 互相引用，综合多个来源的页面会标注出处，热点里的新公司新概念会自动建页。最大的好处是知识会复利——以前每次遇到问题都要重新搜，现在大半已经沉淀在 Wiki 里。
+
+**规模与证据**：`wiki/index.md` 记录 **549 页（截至 2026-12-06）**，按 entities / concepts / comparisons / content-pipeline 等分区，另有 `SCHEMA.md` 规定 frontmatter、wikilinks 与溯源标记。**待补充**：检索命中率、跨会话复用次数。
 
 ## 使用心得
 
